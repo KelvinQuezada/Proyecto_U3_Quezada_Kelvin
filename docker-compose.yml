@@ -1,0 +1,47 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: farmacia-db
+    restart: always
+    environment:
+      POSTGRES_DB: tienda
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: "123456"
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/script.sql:/docker-entrypoint-initdb.d/script.sql
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: farmacia-backend
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      PUERTO: 3000
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_DATABASE: tienda
+      DB_USER: postgres
+      DB_PASSWORD: "123456"
+      JWT_SECRET: kpquezada
+    depends_on:
+      - db
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: farmacia-frontend
+    restart: always
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
