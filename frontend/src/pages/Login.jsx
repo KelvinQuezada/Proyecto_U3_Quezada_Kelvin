@@ -16,33 +16,53 @@ import {
   Person,
   Lock,
   Security,
+  PersonAdd,
+  Login as LoginIcon,
 } from "@mui/icons-material";
 import { useAuth } from "../context/AuthContext";
 
 const Login = () => {
+  const [esRegistro, setEsRegistro] = useState(false);
+  const [nombre, setNombre] = useState("");
   const [correo, setCorreo] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
-  const { login } = useAuth();
+  const { login, register } = useAuth();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+    setSuccess("");
     setLoading(true);
 
     try {
-      await login(correo, password);
-      navigate("/");
+      if (esRegistro) {
+        await register(nombre, correo, password);
+        setSuccess("Usuario registrado correctamente. Ahora puedes iniciar sesión.");
+        setEsRegistro(false);
+        setNombre("");
+        setPassword("");
+      } else {
+        await login(correo, password);
+        navigate("/");
+      }
     } catch (err) {
       setError(
-        err.response?.data?.mensaje || "Error al iniciar sesión. Verifique sus credenciales."
+        err.response?.data?.mensaje || "Error al procesar la solicitud."
       );
     } finally {
       setLoading(false);
     }
+  };
+
+  const toggleModo = () => {
+    setEsRegistro(!esRegistro);
+    setError("");
+    setSuccess("");
   };
 
   return (
@@ -82,7 +102,7 @@ const Login = () => {
             Tu salud, nuestra prioridad
           </Typography>
           <Typography variant="h6" fontWeight={700} color="#0d47a1" sx={{ letterSpacing: 0.5 }}>
-            Iniciar sesión
+            {esRegistro ? "Crear cuenta" : "Iniciar sesión"}
           </Typography>
         </Box>
 
@@ -92,9 +112,33 @@ const Login = () => {
           </Alert>
         )}
 
+        {success && (
+          <Alert severity="success" sx={{ mb: 2 }}>
+            {success}
+          </Alert>
+        )}
+
         <form onSubmit={handleSubmit}>
+          {esRegistro && (
+            <TextField
+              label="Nombre completo"
+              type="text"
+              fullWidth
+              required
+              value={nombre}
+              onChange={(e) => setNombre(e.target.value)}
+              sx={{ mb: 2 }}
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <Person color="action" />
+                  </InputAdornment>
+                ),
+              }}
+            />
+          )}
           <TextField
-            label="Usuario"
+            label="Correo electrónico"
             type="email"
             fullWidth
             required
@@ -142,25 +186,41 @@ const Login = () => {
             fullWidth
             size="large"
             disabled={loading}
+            startIcon={esRegistro ? <PersonAdd /> : <LoginIcon />}
             sx={{ py: 1.6, fontWeight: 700, textTransform: "none" }}
           >
-            {loading ? "Ingresando..." : "Ingresar"}
+            {loading ? "Procesando..." : esRegistro ? "Registrarse" : "Ingresar"}
           </Button>
         </form>
 
-        <Box
-          sx={{
-            mt: 3,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: 1,
-            color: "text.secondary",
-          }}
-        >
-          <Security fontSize="small" />
-          <Typography variant="caption">Sistema seguro y confiable</Typography>
+        <Box sx={{ mt: 2, textAlign: "center" }}>
+          <Button
+            variant="text"
+            size="small"
+            onClick={toggleModo}
+            sx={{ textTransform: "none", color: "#115293" }}
+          >
+            {esRegistro
+              ? "¿Ya tienes cuenta? Inicia sesión"
+              : "¿No tienes cuenta? Regístrate"}
+          </Button>
         </Box>
+
+        {!esRegistro && (
+          <Box
+            sx={{
+              mt: 2,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 1,
+              color: "text.secondary",
+            }}
+          >
+            <Security fontSize="small" />
+            <Typography variant="caption">Sistema seguro y confiable</Typography>
+          </Box>
+        )}
       </Paper>
     </Box>
   );
