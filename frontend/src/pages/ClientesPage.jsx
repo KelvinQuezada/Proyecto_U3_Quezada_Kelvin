@@ -31,6 +31,10 @@ const ClientesPage = () => {
 
   useEffect(() => {
     cargarClientes();
+    const recargar = () => { if (document.visibilityState === "visible") cargarClientes(); };
+    document.addEventListener("visibilitychange", recargar);
+    window.addEventListener("focus", recargar);
+    return () => { document.removeEventListener("visibilitychange", recargar); window.removeEventListener("focus", recargar); };
   }, []);
 
   const cargarClientes = async () => {

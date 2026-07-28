@@ -65,6 +65,10 @@ const Dashboard = () => {
       }
     };
     cargarDatos();
+    const recargar = () => { if (document.visibilityState === "visible") cargarDatos(); };
+    document.addEventListener("visibilitychange", recargar);
+    window.addEventListener("focus", recargar);
+    return () => { document.removeEventListener("visibilitychange", recargar); window.removeEventListener("focus", recargar); };
   }, []);
 
   return (

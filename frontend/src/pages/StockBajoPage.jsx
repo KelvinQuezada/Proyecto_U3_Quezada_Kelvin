@@ -27,6 +27,10 @@ const StockBajoPage = () => {
       } catch {}
     };
     cargar();
+    const recargar = () => { if (document.visibilityState === "visible") cargar(); };
+    document.addEventListener("visibilitychange", recargar);
+    window.addEventListener("focus", recargar);
+    return () => { document.removeEventListener("visibilitychange", recargar); window.removeEventListener("focus", recargar); };
   }, []);
 
   return (

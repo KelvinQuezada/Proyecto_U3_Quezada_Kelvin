@@ -31,6 +31,10 @@ const VentasPage = () => {
 
   useEffect(() => {
     cargarVentas();
+    const recargar = () => { if (document.visibilityState === "visible") cargarVentas(); };
+    document.addEventListener("visibilitychange", recargar);
+    window.addEventListener("focus", recargar);
+    return () => { document.removeEventListener("visibilitychange", recargar); window.removeEventListener("focus", recargar); };
   }, []);
 
   const cargarVentas = async () => {

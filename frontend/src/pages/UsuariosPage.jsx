@@ -32,6 +32,10 @@ const UsuariosPage = () => {
 
   useEffect(() => {
     cargarUsuarios();
+    const recargar = () => { if (document.visibilityState === "visible") cargarUsuarios(); };
+    document.addEventListener("visibilitychange", recargar);
+    window.addEventListener("focus", recargar);
+    return () => { document.removeEventListener("visibilitychange", recargar); window.removeEventListener("focus", recargar); };
   }, []);
 
   const cargarUsuarios = async () => {

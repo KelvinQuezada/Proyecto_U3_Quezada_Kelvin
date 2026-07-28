@@ -31,6 +31,10 @@ const CategoriasPage = () => {
 
   useEffect(() => {
     cargarCategorias();
+    const recargar = () => { if (document.visibilityState === "visible") cargarCategorias(); };
+    document.addEventListener("visibilitychange", recargar);
+    window.addEventListener("focus", recargar);
+    return () => { document.removeEventListener("visibilitychange", recargar); window.removeEventListener("focus", recargar); };
   }, []);
 
   const cargarCategorias = async () => {
